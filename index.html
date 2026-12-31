@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A note for you — Pooja</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0a0015;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    max-height: 900px;
+    background: radial-gradient(ellipse at center, #2a0a4a 0%, #1a0530 40%, #0a0015 100%);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  /* Stars */
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--op); transform: scale(1); }
+  }
+
+  /* Screens */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    z-index: 10;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Typography */
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .body-text {
+    font-size: 1.05rem;
+    line-height: 1.55;
+    text-align: center;
+    color: rgba(255,255,255,0.92);
+    max-width: 320px;
+  }
+  .signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    margin-top: 22px;
+    color: #f0d78c;
+  }
+  .ps {
+    margin-top: 16px;
+    font-size: 0.95rem;
+    color: #f0d78c;
+    text-align: center;
+  }
+  .gold {
+    color: #f0d78c;
+  }
+
+  /* Buttons */
+  .btn {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #f0d78c, #e8c56a);
+    color: #2a0a4a;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(240,215,140,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 20;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: translateX(-50%) scale(0.97);
+  }
+  .btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Fireworks / Rockets */
+  .rockets {
+    display: flex;
+    gap: 18px;
+    align-items: flex-end;
+    margin-top: 30px;
+  }
+  .rocket {
+    width: 42px;
+    height: 90px;
+    position: relative;
+    transition: transform 0.6s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  .rocket .body {
+    width: 100%;
+    height: 70px;
+    border-radius: 8px 8px 4px 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rocket.purple .body { background: linear-gradient(180deg, #7b3fa0, #4a1f6b); }
+  .rocket.pink .body { background: linear-gradient(180deg, #c23a6b, #8b1e45); }
+  .rocket.striped .body {
+    background: repeating-linear-gradient(
+      135deg,
+      #7b3fa0,
+      #7b3fa0 8px,
+      #f0d78c 8px,
+      #f0d78c 16px
+    );
+  }
+  .rocket .tip {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 18px solid #f0d78c;
+  }
+  .rocket .stick {
+    width: 4px;
+    height: 28px;
+    background: #f0d78c;
+    margin: 0 auto;
+    border-radius: 2px;
+  }
+  .rocket .bow {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 14px;
+    background: #f0d78c;
+    border-radius: 50% 50% 40% 40%;
+  }
+  .rocket .star-deco {
+    position: absolute;
+    color: #f0d78c;
+    font-size: 10px;
+  }
+
+  /* Wish text that appears after launch */
+  .wish-text {
+    position: absolute;
+    top: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: #fff;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s;
+    white-space: nowrap;
+    text-shadow: 0 0 20px rgba(255,255,255,0.4);
+  }
+  .wish-text.show { opacity: 1; }
+
+  /* Promise cards */
+  .promise-card {
+    background: #f8f0e3;
+    color: #3a2a1a;
+    padding: 22px 28px;
+    border-radius: 8px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    position: relative;
+    max-width: 280px;
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    transition: all 0.7s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  .promise-card.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .promise-card .heart {
+    color: #c23a6b;
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d0c0a8;
+  }
+  .dot.active { background: #c23a6b; }
+
+  /* Confetti */
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Champagne */
+  .glasses {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+  .glass {
+    width: 48px;
+    height: 110px;
+    position: relative;
+  }
+  .glass .bowl {
+    width: 48px;
+    height: 55px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,230,150,0.25));
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 0 0 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass .liquid {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70%;
+    background: linear-gradient(180deg, #f5e6a0, #e8c56a);
+    border-radius: 0 0 22px 22px;
+  }
+  .glass .stem {
+    width: 3px;
+    height: 40px;
+    background: rgba(255,255,255,0.5);
+    margin: 0 auto;
+  }
+  .glass .base {
+    width: 28px;
+    height: 4px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 2px;
+    margin: 0 auto;
+  }
+
+  /* Lantern */
+  .lantern {
+    width: 90px;
+    height: 110px;
+    background: radial-gradient(ellipse at center, #ffe8a0 0%, #ff9a5a 60%, #e06a3a 100%);
+    border-radius: 12px 12px 20px 20px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(255,180,80,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    color: #c23a6b;
+    animation: float 4s ease-in-out infinite;
+  }
+  .lantern::after {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 18px;
+    background: #f0d78c;
+  }
+  .lantern .heart-tag {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.1rem;
+    color: #f0d78c;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* Polaroids */
+  .polaroids {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    margin-top: 20px;
+  }
+  .polaroid {
+    position: absolute;
+    background: #fff;
+    padding: 10px 10px 28px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    border-radius: 4px;
+    transition: all 0.8s cubic-bezier(0.2,0.8,0.2,1);
+    opacity: 0;
+    transform: scale(0.8) rotate(var(--r));
+  }
+  .polaroid.show {
+    opacity: 1;
+    transform: scale(1) rotate(var(--r));
+  }
+  .polaroid img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+    background: #222;
+  }
+  .polaroid:nth-child(1) { left: 20px; top: 20px; --r: -8deg; z-index: 3; }
+  .polaroid:nth-child(2) { right: 20px; top: 60px; --r: 6deg; z-index: 2; }
+  .polaroid:nth-child(3) { left: 50px; top: 140px; --r: -3deg; z-index: 1; }
+
+  /* Final text */
+  .final-text {
+    text-align: center;
+    max-width: 340px;
+  }
+  .final-text .line {
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.9s ease;
+    margin-bottom: 8px;
+  }
+  .final-text .line.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .big {
+    font-size: 1.7rem;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+  }
+  .italic-gold {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #f0d78c;
+    font-size: 1.35rem;
+  }
+
+  /* Particle / sparkle heart */
+  .sparkle-heart {
+    position: absolute;
+    font-size: 1.4rem;
+    color: #f0d78c;
+    opacity: 0;
+    pointer-events: none;
+    animation: rise 3s ease-out forwards;
+  }
+  @keyframes rise {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-180px) scale(0.4); }
+  }
+
+  /* Firework burst */
+  .burst {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="stars" id="stars"></div>
+
+  <!-- SCREEN 1: Note -->
+  <div class="screen active" id="s1">
+    <div class="title">A note for you</div>
+    <div class="body-text">
+      Pooja, thank you for<br>
+      making 2026 so happy.<br><br>
+      Loving you is my favourite<br>
+      thing in the world.<br><br>
+      In 2027 I just want more<br>
+      of us: same love, and<br>
+      me right next to you.
+    </div>
+    <div class="signature">— S Mohammed Roshan</div>
+    <div class="ps">P.S. I sent three more wishes<br>up with it.</div>
+  </div>
+
+  <!-- SCREEN 2: Rockets -->
+  <div class="screen" id="s2">
+    <div class="wish-text" id="wishText"></div>
+    <div class="rockets" id="rockets">
+      <div class="rocket purple" data-wish="Blessed with peace and love">
+        <div class="tip"></div>
+        <div class="body"></div>
+        <div class="stick"></div>
+        <div class="bow"></div>
+      </div>
+      <div class="rocket pink" data-wish="Success in all you do">
+        <div class="tip"></div>
+        <div class="body"></div>
+        <div class="stick"></div>
+        <div class="bow"></div>
+      </div>
+      <div class="rocket striped" data-wish="Joy in every little thing you do">
+        <div class="tip"></div>
+        <div class="body"></div>
+        <div class="stick"></div>
+        <div class="bow"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Promises -->
+  <div class="screen" id="s3">
+    <div class="title" style="margin-bottom: 8px;">What I promise you</div>
+    <div class="gold" style="font-family:'Playfair Display';font-style:italic;margin-bottom:40px;">in 2027</div>
+    <div class="promise-card" id="promiseCard">
+      <span class="heart">♥</span>
+      <span id="promiseText">Putting you first, always</span>
+      <div class="dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: Toast -->
+  <div class="screen" id="s4">
+    <div class="glasses">
+      <div class="glass">
+        <div class="bowl"><div class="liquid"></div></div>
+        <div class="stem"></div>
+        <div class="base"></div>
+      </div>
+      <div class="glass">
+        <div class="bowl"><div class="liquid"></div></div>
+        <div class="stem"></div>
+        <div class="base"></div>
+      </div>
+    </div>
+    <div class="title" style="font-size:1.35rem;">My first toast of 2027</div>
+    <div class="gold" style="font-family:'Playfair Display';font-style:italic;font-size:1.25rem;margin:6px 0 12px;">is to you, Pooja.</div>
+    <div class="body-text" style="font-size:0.95rem;">And to every dream<br>I have for us in 2027.</div>
+  </div>
+
+  <!-- SCREEN 5: Manifesting + Lantern + Photos -->
+  <div class="screen" id="s5">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:0.75rem;letter-spacing:0.15em;color:rgba(255,255,255,0.6);margin-bottom:6px;">WHAT I'M MANIFESTING</div>
+      <div class="title" style="font-size:1.4rem;margin:0;">More of these, <span class="gold">in 2027 but this time I want to be with you in these pics.</span></div>
+    </div>
+    <div class="lantern" id="lantern">♥</div>
+    <div class="polaroids" id="polaroids">
+      <!-- Placeholder polaroids – replace src with real photos if desired -->
+      <div class="polaroid"><img src="/home/roshan/Documents/power/public/image1.jpg" xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect fill='%23222' width='160' height='160'/%3E%3Ctext x='50%25' y='50%25' fill='%23666' text-anchor='middle' dy='.3em' font-size='14'%3EPhoto 1%3C/text%3E%3C/svg%3E" alt=""></div>
+      <div class="polaroid"><img src="/home/roshan/Documents/power/public/image2.jpg" xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect fill='%23222' width='160' height='160'/%3E%3Ctext x='50%25' y='50%25' fill='%23666' text-anchor='middle' dy='.3em' font-size='14'%3EPhoto 2%3C/text%3E%3C/svg%3E" alt=""></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: Final -->
+  <div class="screen" id="s6">
+    <div class="final-text">
+      <div class="line" id="l1">Every wish,</div>
+      <div class="line" id="l2">every promise,</div>
+      <div class="line" id="l3">every dream,</div>
+      <div class="line" id="l4">every moment…</div>
+      <div class="line" id="l5" style="margin-top:12px;">…and they all lead back to you.</div>
+      <div class="line big" id="l6" style="margin-top:18px;">You are my 2027.</div>
+      <div class="line italic-gold" id="l7">You are my love.</div>
+      <div class="line" id="l8" style="margin-top:16px;font-size:0.95rem;">Walking into 2027 by your side<br>is the best thing on my list.</div>
+      <div class="line signature" id="l9" style="margin-top:20px;">— S Mohammed Roshan</div>
+    </div>
+  </div>
+
+  <!-- Navigation buttons -->
+  <button class="btn" id="nextBtn">My promises to you →</button>
+</div>
+
+<script>
+  // Create stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+    s.style.setProperty('--op', Math.random() * 0.7 + 0.3);
+    s.style.animationDelay = Math.random() * 4 + 's';
+    starsEl.appendChild(s);
+  }
+
+  // State
+  let stage = 0;
+  const screens = ['s1','s2','s3','s4','s5','s6'];
+  const btn = document.getElementById('nextBtn');
+  const promises = [
+    'Putting you first, always',
+    'Listening to you, always',
+    'Cheering loudest for you'
+  ];
+  let promiseIdx = 0;
+  let rocketIdx = 0;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function createConfetti(x, y, count = 40) {
+    const colors = ['#f0d78c','#c23a6b','#7b3fa0','#ff9a5a','#fff','#e8c56a'];
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = x + 'px';
+      c.style.top = y + 'px';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.width = (Math.random()*8+4) + 'px';
+      c.style.height = (Math.random()*8+4) + 'px';
+      document.querySelector('.phone').appendChild(c);
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * 180 + 60;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 80;
+      c.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: 1200 + Math.random()*600, easing: 'cubic-bezier(0.1,0.6,0.3,1)' });
+      setTimeout(() => c.remove(), 2000);
+    }
+  }
+
+  function launchRocket(rocket, wish) {
+    const wishEl = document.getElementById('wishText');
+    rocket.style.transform = 'translateY(-320px) scale(0.6)';
+    rocket.style.opacity = '0';
+    setTimeout(() => {
+      wishEl.textContent = wish;
+      wishEl.classList.add('show');
+      // small burst
+      const rect = rocket.getBoundingClientRect();
+      const phoneRect = document.querySelector('.phone').getBoundingClientRect();
+      createConfetti(rect.left - phoneRect.left + 20, 180, 25);
+    }, 500);
+    setTimeout(() => {
+      wishEl.classList.remove('show');
+    }, 2800);
+  }
+
+  function next() {
+    stage++;
+    if (stage === 1) {
+      // go to rockets
+      showScreen('s2');
+      btn.textContent = 'Launch wishes →';
+      btn.onclick = launchNextRocket;
+    } else if (stage === 2) {
+      // promises
+      showScreen('s3');
+      document.getElementById('promiseCard').classList.add('show');
+      btn.textContent = 'Next promise →';
+      btn.onclick = nextPromise;
+    } else if (stage === 3) {
+      showScreen('s4');
+      btn.textContent = "What I'm manifesting →";
+      btn.onclick = next;
+      // little fireworks around glasses
+      setTimeout(() => createConfetti(210, 200, 30), 400);
+    } else if (stage === 4) {
+      showScreen('s5');
+      btn.textContent = 'Continue →';
+      // reveal polaroids one by one
+      const pols = document.querySelectorAll('.polaroid');
+      pols.forEach((p, i) => {
+        setTimeout(() => p.classList.add('show'), 600 + i * 700);
+      });
+      btn.onclick = next;
+    } else if (stage === 5) {
+      showScreen('s6');
+      btn.classList.add('hidden');
+      // sequential text reveal
+      const lines = ['l1','l2','l3','l4','l5','l6','l7','l8','l9'];
+      lines.forEach((id, i) => {
+        setTimeout(() => {
+          document.getElementById(id).classList.add('show');
+          if (i === 5 || i === 6) {
+            // sparkle hearts
+            for (let h = 0; h < 6; h++) {
+              setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.className = 'sparkle-heart';
+                heart.textContent = '♥';
+                heart.style.left = (30 + Math.random()*40) + '%';
+                heart.style.bottom = '30%';
+                document.querySelector('.phone').appendChild(heart);
+                setTimeout(() => heart.remove(), 3000);
+              }, h * 200);
+            }
+          }
+        }, i * 700);
+      });
+      // continuous gentle fireworks on final screen
+      setInterval(() => {
+        if (document.getElementById('s6').classList.contains('active')) {
+          createConfetti(Math.random()*380 + 20, Math.random()*200 + 100, 12);
+        }
+      }, 1800);
+    }
+  }
+
+  function launchNextRocket() {
+    const rockets = document.querySelectorAll('.rocket');
+    if (rocketIdx < rockets.length) {
+      const r = rockets[rocketIdx];
+      launchRocket(r, r.dataset.wish);
+      rocketIdx++;
+      if (rocketIdx === rockets.length) {
+        setTimeout(() => {
+          btn.textContent = 'My promises to you →';
+          btn.onclick = next;
+        }, 3200);
+      }
+    }
+  }
+
+  function nextPromise() {
+    promiseIdx++;
+    const card = document.getElementById('promiseCard');
+    const text = document.getElementById('promiseText');
+    const dots = document.querySelectorAll('.dot');
+    if (promiseIdx < promises.length) {
+      card.classList.remove('show');
+      setTimeout(() => {
+        text.textContent = promises[promiseIdx];
+        dots.forEach((d,i) => d.classList.toggle('active', i === promiseIdx));
+        card.classList.add('show');
+        createConfetti(210, 320, 35);
+      }, 350);
+      if (promiseIdx === promises.length - 1) {
+        btn.textContent = 'My toast to you →';
+      }
+    } else {
+      next();
+    }
+  }
+
+  // Initial button
+  btn.onclick = next;
+
+  // Auto-advance first screen after a moment is optional – user clicks
+</script>
+</body>
+</html>
